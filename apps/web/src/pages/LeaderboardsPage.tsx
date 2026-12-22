@@ -41,6 +41,7 @@ export function LeaderboardsPage() {
           <option value="quiz-arena">Quiz Arena</option>
           <option value="fusion-2048">Fusion 2048 (Remix)</option>
           <option value="nexus-arena">PLAYFORGE NEXUS</option>
+          <option value="nexus-frontier">NEXUS FRONTIER</option>
         </select>
       </div>
 

@@ -103,10 +103,11 @@ describe("PLAYFORGE 3.0 — Fusion 2048 Remix & GitHub Remix Engine", () => {
     expect(gamesRes.body.total).toBeGreaterThanOrEqual(14);
 
     const provRes = await request(appRef).get("/api/v1/github/provenance").expect(200);
-    expect(provRes.body.count).toBe(1);
-    expect(provRes.body.records[0].gameSlug).toBe("fusion-2048");
-    expect(provRes.body.records[0].originalRepository.license).toBe("MIT");
-    expect(provRes.body.records[0].originalRepository.pinnedCommitSha).toBe(
+    expect(provRes.body.count).toBeGreaterThanOrEqual(2);
+    const f2048 = provRes.body.records.find((r: any) => r.gameSlug === "fusion-2048");
+    expect(f2048).toBeTruthy();
+    expect(f2048.originalRepository.license).toBe("MIT");
+    expect(f2048.originalRepository.pinnedCommitSha).toBe(
       "478b6ec346e3787f589e4af751378d06ded4cbbc"
     );
   });

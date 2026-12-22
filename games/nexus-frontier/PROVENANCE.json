@@ -1,0 +1,26 @@
+{
+  "gameSlug": "nexus-frontier",
+  "title": "NEXUS FRONTIER",
+  "version": "1.0.0",
+  "strategy": "architectural-reference-rebuild",
+  "referenceRepositories": [
+    {
+      "fullName": "netnetdev/net-forge",
+      "url": "https://github.com/netnetdev/net-forge",
+      "pinnedCommitSha": "243b7cd59852a70725d7393c2864e59e657a927c",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 NetNet Capital Management",
+      "copiedSourceFiles": [],
+      "copiedAssets": [],
+      "adoptedPatterns": [
+        "Fixed-tick deterministic simulation with authoritative server state",
+        "Compact input command reducer contract",
+        "Single-module declarative game package layout",
+        "Headless bot-friendly testability in Vitest"
+      ]
+    }
+  ],
+  "evaluatedAt": "2026-12-22T04:30:00Z",
+  "evaluationReport": "docs/NET_FORGE_TECHNICAL_EVALUATION.md",
+  "originalCodeNotice": "All game logic, procedural islands, NPC AI, construction costs, missions, renderer, and cover artwork are original PLAYFORGE software."
+}

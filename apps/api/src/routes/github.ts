@@ -9,21 +9,29 @@ import { GitHubRemixService } from "../services/githubRemix.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 function loadProvenanceRecords(): Array<Record<string, unknown>> {
-  const candidates = [
-    path.resolve(process.cwd(), "games/fusion-2048/PROVENANCE.json"),
-    path.resolve(process.cwd(), "../../games/fusion-2048/PROVENANCE.json"),
-    path.resolve(__dirname, "../../../../games/fusion-2048/PROVENANCE.json"),
+  const files = [
+    "games/fusion-2048/PROVENANCE.json",
+    "games/nexus-frontier/PROVENANCE.json",
   ];
-  for (const p of candidates) {
-    if (existsSync(p)) {
-      try {
-        return [JSON.parse(readFileSync(p, "utf8")) as Record<string, unknown>];
-      } catch {
-        return [];
+  const records: Array<Record<string, unknown>> = [];
+  for (const rel of files) {
+    const candidates = [
+      path.resolve(process.cwd(), rel),
+      path.resolve(process.cwd(), `../../${rel}`),
+      path.resolve(__dirname, `../../../../${rel}`),
+    ];
+    for (const p of candidates) {
+      if (existsSync(p)) {
+        try {
+          records.push(JSON.parse(readFileSync(p, "utf8")) as Record<string, unknown>);
+          break;
+        } catch {
+          // ignore malformed file
+        }
       }
     }
   }
-  return [];
+  return records;
 }
 
 function pstr(req: express.Request, key: string): string {

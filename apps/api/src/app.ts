@@ -15,6 +15,7 @@ import { kingdomBuilderGame } from "@playforge/game-kingdom-builder";
 import { compileDeclarativeGame, STUDIO_TEMPLATES, validateGamePackage } from "@playforge/game-sdk";
 import { mysteryGridGame } from "@playforge/game-mystery-grid";
 import { nexusArenaGame } from "@playforge/game-nexus-arena";
+import { nexusFrontierGame } from "@playforge/game-nexus-frontier";
 import { pixelQuestGame } from "@playforge/game-pixel-quest";
 import { quizArenaGame } from "@playforge/game-quiz-arena";
 import { classicHangmanPlugin } from "@playforge/plugin-classic-hangman";
@@ -82,9 +83,10 @@ export function createPlayforgeEngine(): PlayforgeEngine {
   engine.registry.register(escapeProtocolGame);
   engine.registry.register(infiniteCardsGame);
   engine.registry.register(quizArenaGame);
-  // PLAYFORGE 3.0 GitHub Open-Source Remixes & Unified NEXUS Arena
+  // PLAYFORGE 3.0 GitHub Open-Source Remixes & Unified NEXUS Arena / Frontier
   engine.registry.register(fusion2048Game);
   engine.registry.register(nexusArenaGame);
+  engine.registry.register(nexusFrontierGame);
   // Heritage plugins
   engine.plugins.registerPlugin(classicHangmanPlugin);
   return engine;
