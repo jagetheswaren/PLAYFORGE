@@ -18,6 +18,7 @@ import {
   Users,
 } from "lucide-react";
 import type { SessionSnapshotUI } from "../lib/api";
+import { NexusSprite } from "./NexusSprites";
 
 interface RendererProps {
   session: SessionSnapshotUI;
@@ -60,15 +61,6 @@ const BIOME_STYLES: Record<string, { bg: string; empty: string; wall: string; ac
 
 const EDIT_TOOLS = ["empty", "wall", "gem", "hazard", "key", "portal", "beacon"] as const;
 
-function tileGlyph(tile: string): string {
-  if (tile === "gem") return "◆";
-  if (tile === "hazard") return "▲";
-  if (tile === "key") return "⚷";
-  if (tile === "portal") return "◎";
-  if (tile === "beacon") return "✦";
-  return "";
-}
-
 /** PLAYFORGE NEXUS — DreamLevel + CodeArena + WatchParty Arena unified renderer */
 export function NexusArenaRenderer({ session, myPlayerId, submitting, onAction, onRestart }: RendererProps) {
   const v = session.view;
@@ -81,6 +73,10 @@ export function NexusArenaRenderer({ session, myPlayerId, submitting, onAction, 
   const [jsonOpen, setJsonOpen] = useState(false);
   const [jsonDraft, setJsonDraft] = useState("");
   const [jsonErr, setJsonErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (v.mode !== "dream-level" && editBrush) setEditBrush(null);
+  }, [v.mode, editBrush]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -264,7 +260,7 @@ export function NexusArenaRenderer({ session, myPlayerId, submitting, onAction, 
                         editBrush ? "cursor-crosshair hover:ring-2 hover:ring-foundry-amber/70" : ""
                       }`}
                     >
-                      {tileGlyph(tile)}
+                      {tile !== "empty" && tile !== "wall" && <NexusSprite kind={tile} className="h-5 w-5 sm:h-6 sm:w-6" />}
                       {isMe && (
                         <span
                           className="absolute inset-1.5 flex items-center justify-center rounded-full bg-foundry-amber text-[10px] font-mono font-extrabold text-foundry-bg shadow-lg"
@@ -424,7 +420,7 @@ export function NexusArenaRenderer({ session, myPlayerId, submitting, onAction, 
                           : "border-white/10 bg-foundry-bg text-slate-300"
                       }`}
                     >
-                      {tileGlyph(t)} {t}
+                      <NexusSprite kind={t} className="h-3.5 w-3.5 inline-block mr-1 align-text-bottom" />{t}
                     </button>
                   ))}
                 </div>

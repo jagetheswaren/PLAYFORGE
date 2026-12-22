@@ -1,11 +1,11 @@
 {
-  "name": "PLAYFORGE — Gaming Laboratory",
+  "name": "PLAYFORGE — Create. Play. Remix.",
   "short_name": "PLAYFORGE",
-  "description": "Create. Play. Remix. Modular gaming platform and reusable game engine.",
+  "description": "Modular gaming platform, 15 playable games, Game Studio 2.0, and GitHub Game Remix Engine.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#090C12",
-  "theme_color": "#090C12",
+  "background_color": "#0B0D10",
+  "theme_color": "#0B0D10",
   "icons": [
     {
       "src": "/icon.svg",

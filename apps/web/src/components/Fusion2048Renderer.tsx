@@ -246,8 +246,11 @@ UNDO`}
             <strong className="text-foundry-ink">gabrielecirulli/2048</strong> ({v.attribution?.license ?? "MIT"} License,{" "}
             © 2014 {v.attribution?.author ?? "Gabriele Cirulli"}).
           </p>
-          <div className="font-mono text-[10px] text-foundry-dim break-all">
-            SHA: {v.attribution?.pinnedSha ?? "478b6ec346e3787f589e4af751378d06ded4cbbc"}
+          <div
+            className="rounded bg-foundry-bg px-2 py-1 font-mono text-[10px] text-foundry-dim truncate"
+            title={v.attribution?.pinnedSha ?? "478b6ec346e3787f589e4af751378d06ded4cbbc"}
+          >
+            SHA: {(v.attribution?.pinnedSha ?? "478b6ec346e3787f589e4af751378d06ded4cbbc").slice(0, 12)}
           </div>
           <a
             href={v.attribution?.originalRepo ?? "https://github.com/gabrielecirulli/2048"}

@@ -17,6 +17,7 @@ import {
   Zap,
 } from "lucide-react";
 import type { SessionSnapshotUI } from "../lib/api";
+import { NexusSprite } from "./NexusSprites";
 
 interface RendererProps {
   session: SessionSnapshotUI;
@@ -35,14 +36,6 @@ const TERRAIN_META: Record<string, { bg: string; glyph: string; label: string }>
   crystal: { bg: "bg-[#132E36] border-teal-400/35 text-teal-200", glyph: "◆", label: "Crystal (+2E)" },
   ruin: { bg: "bg-[#2D251C] border-amber-500/30 text-amber-300", glyph: "∏", label: "Ruin (+1S/1E)" },
   relic_site: { bg: "bg-[#312316] border-amber-300/45 text-amber-200", glyph: "✦", label: "Relic (+1R)" },
-};
-
-const STRUCTURE_GLYPH: Record<string, string> = {
-  outpost: "⌂",
-  solar_relay: "⚡",
-  dock: "⚓",
-  workshop: "⚒",
-  beacon: "◎",
 };
 
 const PAINT_OPTIONS = ["grass", "water", "forest", "quarry", "crystal", "ruin", "relic_site"] as const;
@@ -220,9 +213,11 @@ export function NexusFrontierRenderer({ session, myPlayerId, submitting, onActio
                       }`}
                     >
                       {struct ? (
-                        <span className="text-amber-300" title={struct.type}>
-                          {STRUCTURE_GLYPH[struct.type] ?? "⌂"}
+                        <span title={struct.type}>
+                          <NexusSprite kind={struct.type} className="h-5 w-5 sm:h-6 sm:w-6" />
                         </span>
+                      ) : tile !== "fog" && tile !== "grass" ? (
+                        <NexusSprite kind={tile} className="h-4 w-4 sm:h-5 sm:w-5" />
                       ) : (
                         <span>{meta.glyph}</span>
                       )}
@@ -323,8 +318,9 @@ export function NexusFrontierRenderer({ session, myPlayerId, submitting, onActio
                   className="flex w-full items-center justify-between gap-2 rounded-lg border border-white/10 bg-foundry-bg px-3 py-2 text-left text-xs transition hover:border-foundry-amber disabled:opacity-40"
                 >
                   <div>
-                    <div className="font-semibold text-foundry-ink capitalize">
-                      {STRUCTURE_GLYPH[type]} {type.replace("_", " ")}
+                    <div className="flex items-center gap-1.5 font-semibold text-foundry-ink capitalize">
+                      <NexusSprite kind={type} className="h-4 w-4 shrink-0" />
+                      <span>{type.replace("_", " ")}</span>
                     </div>
                     <div className="text-[10px] text-foundry-dim">{cost.perk}</div>
                   </div>

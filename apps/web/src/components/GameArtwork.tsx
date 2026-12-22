@@ -19,6 +19,7 @@ const COVER_SET = new Set([
   "quiz-arena",
   "fusion-2048",
   "nexus-arena",
+  "nexus-frontier",
 ]);
 
 export function getCoverUrl(artworkKey: string): string | null {

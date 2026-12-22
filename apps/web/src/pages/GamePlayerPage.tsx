@@ -20,7 +20,10 @@ export function GamePlayerPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const createdForSlugRef = useRef<string | null>(null);
+  const pendingCreateRef = useRef<{
+    key: string;
+    promise: Promise<{ session: SessionSnapshotUI }>;
+  } | null>(null);
 
   useEffect(() => {
     if (authLoading) return;
@@ -39,20 +42,25 @@ export function GamePlayerPage() {
           if (!cancelled) setSession(res.session);
         } else if (slug) {
           const key = `${slug}:${difficulty}`;
-          if (createdForSlugRef.current === key) return;
-          createdForSlugRef.current = key;
-          const res = await apiRequest<{ session: SessionSnapshotUI }>("/api/v1/sessions", {
-            method: "POST",
-            body: JSON.stringify({ gameSlug: slug, difficulty }),
-          });
+          if (!pendingCreateRef.current || pendingCreateRef.current.key !== key) {
+            pendingCreateRef.current = {
+              key,
+              promise: apiRequest<{ session: SessionSnapshotUI }>("/api/v1/sessions", {
+                method: "POST",
+                body: JSON.stringify({ gameSlug: slug, difficulty }),
+              }),
+            };
+          }
+          const res = await pendingCreateRef.current.promise;
           if (!cancelled) {
+            pendingCreateRef.current = null;
             setSession(res.session);
             navigate(`/play/session/${res.session.sessionId}`, { replace: true });
           }
         }
       } catch (err: any) {
         if (!cancelled) {
-          createdForSlugRef.current = null;
+          pendingCreateRef.current = null;
           setError(err.message);
         }
       } finally {
