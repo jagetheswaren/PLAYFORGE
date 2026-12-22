@@ -1,0 +1,33 @@
+{
+  "gameSlug": "fusion-2048",
+  "title": "Fusion 2048",
+  "remixVersion": "1.0.0",
+  "strategy": "rebuild",
+  "originalRepository": {
+    "url": "https://github.com/gabrielecirulli/2048",
+    "owner": "gabrielecirulli",
+    "name": "2048",
+    "defaultBranch": "master",
+    "pinnedCommitSha": "478b6ec346e3787f589e4af751378d06ded4cbbc",
+    "commitDate": "2024-10-24T13:06:19Z",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2014 Gabriele Cirulli"
+  },
+  "importedAt": "2026-12-22T03:45:00Z",
+  "inspectedUpstreamFiles": [
+    "js/game_manager.js",
+    "js/grid.js",
+    "js/tile.js",
+    "js/html_actuator.js",
+    "js/keyboard_input_manager.js",
+    "js/local_storage_manager.js"
+  ],
+  "enhancements": [
+    "Strict TypeScript server-authoritative engine rebuild",
+    "Seeded deterministic RNG replacing Math.random",
+    "Persistent SQLite/MongoDB sessions replacing localStorage",
+    "Bounded Undo step history",
+    "3 difficulty board configs (5x5 / 4x4 / Hard spawn)",
+    "SMS/WhatsApp swipe commands (U, D, L, R, UNDO)"
+  ]
+}

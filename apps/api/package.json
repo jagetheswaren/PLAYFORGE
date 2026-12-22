@@ -1,0 +1,52 @@
+{
+  "name": "@playforge/api",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "start": "node dist/server.js",
+    "backup": "tsx scripts/backup.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^0.12.0",
+    "@playforge/game-brain-circuit": "0.1.0",
+    "@playforge/game-code-dungeon": "0.1.0",
+    "@playforge/game-echo-detective": "0.1.0",
+    "@playforge/game-engine": "0.1.0",
+    "@playforge/game-escape-protocol": "0.1.0",
+    "@playforge/game-fusion-2048": "0.1.0",
+    "@playforge/game-infinite-cards": "0.1.0",
+    "@playforge/game-kingdom-builder": "0.1.0",
+    "@playforge/game-mystery-grid": "0.1.0",
+    "@playforge/game-pixel-quest": "0.1.0",
+    "@playforge/game-quiz-arena": "0.1.0",
+    "@playforge/game-sdk": "0.1.0",
+    "@playforge/game-storyverse": "0.1.0",
+    "@playforge/game-timeloop": "0.1.0",
+    "@playforge/game-word-wars": "0.1.0",
+    "@playforge/plugin-classic-hangman": "0.1.0",
+    "@playforge/shared": "0.1.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "mongodb": "^6.13.0",
+    "socket.io": "^4.8.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.8",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.10",
+    "tsx": "^4.19.2",
+    "socket.io-client": "^4.8.1",
+    "supertest": "^7.0.0",
+    "@types/supertest": "^6.0.2"
+  }
+}

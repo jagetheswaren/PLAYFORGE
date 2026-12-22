@@ -1,0 +1,75 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import express from "express";
+import type { AppEnv } from "../config/env.js";
+import { GitHubRemixService } from "../services/githubRemix.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+function loadProvenanceRecords(): Array<Record<string, unknown>> {
+  const candidates = [
+    path.resolve(process.cwd(), "games/fusion-2048/PROVENANCE.json"),
+    path.resolve(process.cwd(), "../../games/fusion-2048/PROVENANCE.json"),
+    path.resolve(__dirname, "../../../../games/fusion-2048/PROVENANCE.json"),
+  ];
+  for (const p of candidates) {
+    if (existsSync(p)) {
+      try {
+        return [JSON.parse(readFileSync(p, "utf8")) as Record<string, unknown>];
+      } catch {
+        return [];
+      }
+    }
+  }
+  return [];
+}
+
+function pstr(req: express.Request, key: string): string {
+  const val = req.params[key];
+  return Array.isArray(val) ? (val[0] ?? "") : (val ?? "");
+}
+
+export function createGitHubRemixRouter(env: AppEnv): express.Router {
+  const router = express.Router();
+  const service = new GitHubRemixService(env);
+
+  router.get("/github/search", async (req, res, next) => {
+    try {
+      const q = typeof req.query.q === "string" ? req.query.q : undefined;
+      const language = typeof req.query.language === "string" ? req.query.language : undefined;
+      const license = typeof req.query.license === "string" ? req.query.license : undefined;
+      const engine = typeof req.query.engine === "string" ? req.query.engine : undefined;
+      const sort = req.query.sort === "updated" ? "updated" : "stars";
+      const result = await service.searchGames({ q, language, license, engine, sort });
+      res.json({
+        ...result,
+        authenticated: Boolean(process.env.GITHUB_TOKEN?.trim()),
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.get("/github/analyze/:owner/:repo", async (req, res, next) => {
+    try {
+      const owner = pstr(req, "owner");
+      const repo = pstr(req, "repo");
+      const analysis = await service.analyzeRepository(owner, repo);
+      res.json({ analysis });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.get("/github/provenance", (_req, res) => {
+    const records = loadProvenanceRecords();
+    res.json({
+      policyDoc: "docs/GAME_IMPORT_LICENSE_POLICY.md",
+      count: records.length,
+      records,
+    });
+  });
+
+  return router;
+}

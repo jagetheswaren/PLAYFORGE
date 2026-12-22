@@ -1,0 +1,47 @@
+name: PLAYFORGE CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build packages & strict typecheck
+        run: npm run typecheck
+
+      - name: Run static security guard (no eval / new Function / workspace:*)
+        shell: bash
+        run: |
+          if grep -rnE '^\s*[^/*]*(\beval\s*\(|new\s+Function\s*\()' packages games apps/api/src apps/web/src --include='*.ts' --include='*.tsx' --exclude-dir=dist | grep -vE 'Zero eval|zero eval'; then
+            echo "::error::Forbidden eval() or new Function() detected!"
+            exit 1
+          fi
+          if grep -rn --exclude-dir=node_modules '"workspace:\*' package.json packages games apps --include='package.json'; then
+            echo "::error::Use explicit npm workspace versions instead of workspace:*"
+            exit 1
+          fi
+          echo "Static security guard passed."
+
+      - name: Run automated test suite
+        run: npm test
+
+      - name: Production build (all 19 workspaces)
+        run: npm run build
