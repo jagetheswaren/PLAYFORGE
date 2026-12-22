@@ -47,6 +47,9 @@ const BlueprintRenderer = lazy(() =>
 const Fusion2048Renderer = lazy(() =>
   import("./Fusion2048Renderer").then((m) => ({ default: m.Fusion2048Renderer }))
 );
+const NexusArenaRenderer = lazy(() =>
+  import("./NexusArenaRenderer").then((m) => ({ default: m.NexusArenaRenderer }))
+);
 
 interface RendererProps {
   session: SessionSnapshotUI;
@@ -86,6 +89,7 @@ export function GameRuntimeRenderer(props: RendererProps) {
       {runtime === "quiz-arena" && <QuizArenaRenderer {...props} />}
       {runtime === "blueprint" && <BlueprintRenderer {...props} />}
       {runtime === "fusion-2048" && <Fusion2048Renderer {...props} />}
+      {runtime === "nexus-arena" && <NexusArenaRenderer {...props} />}
       {![
         "brain-circuit",
         "timeloop",
@@ -98,6 +102,7 @@ export function GameRuntimeRenderer(props: RendererProps) {
         "quiz-arena",
         "blueprint",
         "fusion-2048",
+        "nexus-arena",
       ].includes(runtime) && (
         <div className="foundry-card rounded-2xl p-6 font-mono text-xs text-slate-300">
           <pre className="overflow-auto">{JSON.stringify(props.session.view, null, 2)}</pre>

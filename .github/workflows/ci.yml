@@ -43,5 +43,5 @@ jobs:
       - name: Run automated test suite
         run: npm test
 
-      - name: Production build (all 19 workspaces)
+      - name: Production build (all 20 workspaces)
         run: npm run build

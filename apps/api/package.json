@@ -21,6 +21,7 @@
     "@playforge/game-infinite-cards": "0.1.0",
     "@playforge/game-kingdom-builder": "0.1.0",
     "@playforge/game-mystery-grid": "0.1.0",
+    "@playforge/game-nexus-arena": "0.1.0",
     "@playforge/game-pixel-quest": "0.1.0",
     "@playforge/game-quiz-arena": "0.1.0",
     "@playforge/game-sdk": "0.1.0",

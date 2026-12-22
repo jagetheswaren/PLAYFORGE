@@ -18,6 +18,7 @@ const COVER_SET = new Set([
   "infinite-cards",
   "quiz-arena",
   "fusion-2048",
+  "nexus-arena",
 ]);
 
 export function getCoverUrl(artworkKey: string): string | null {

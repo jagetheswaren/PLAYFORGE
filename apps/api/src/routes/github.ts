@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import type { AppEnv } from "../config/env.js";
+import { CURATED_AUDITED_REPOS } from "../data/curatedRepos.js";
 import { GitHubRemixService } from "../services/githubRemix.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -68,6 +69,25 @@ export function createGitHubRemixRouter(env: AppEnv): express.Router {
       policyDoc: "docs/GAME_IMPORT_LICENSE_POLICY.md",
       count: records.length,
       records,
+    });
+  });
+
+  router.get("/github/curated", (req, res) => {
+    const group = typeof req.query.group === "string" ? req.query.group : "";
+    const pillar = typeof req.query.pillar === "string" ? req.query.pillar : "";
+    const status = typeof req.query.status === "string" ? req.query.status : "";
+    const filtered = CURATED_AUDITED_REPOS.filter((r) => {
+      if (group && r.group !== group) return false;
+      if (pillar && !r.pillarFit.includes(pillar as any)) return false;
+      if (status && r.auditStatus !== status) return false;
+      return true;
+    });
+    res.json({
+      auditedAt: "2026-12-22",
+      total: CURATED_AUDITED_REPOS.length,
+      count: filtered.length,
+      verifiedMitCount: CURATED_AUDITED_REPOS.filter((r) => r.auditStatus.startsWith("VERIFIED_MIT")).length,
+      repos: filtered,
     });
   });
 

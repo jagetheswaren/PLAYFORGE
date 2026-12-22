@@ -40,6 +40,7 @@ export function LeaderboardsPage() {
           <option value="infinite-cards">Infinite Cards</option>
           <option value="quiz-arena">Quiz Arena</option>
           <option value="fusion-2048">Fusion 2048 (Remix)</option>
+          <option value="nexus-arena">PLAYFORGE NEXUS</option>
         </select>
       </div>
 

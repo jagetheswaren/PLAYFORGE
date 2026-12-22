@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import {
   AlertTriangle,
   CheckCircle2,
+  Compass,
   ExternalLink,
   GitBranch,
+  Layers,
   Play,
   Scale,
   Search,
@@ -49,9 +51,34 @@ interface GitHubRepoAnalysis {
   provenanceTemplate: Record<string, unknown>;
 }
 
+interface CuratedRepo {
+  fullName: string;
+  url: string;
+  group: string;
+  pillarFit: string[];
+  stars: number;
+  forks: number;
+  language: string;
+  license: string;
+  pinnedSha: string;
+  pushedAt: string;
+  sizeKb: number;
+  archived: boolean;
+  auditStatus: string;
+  notes: string;
+  redevIdea: string;
+}
+
 function eligibilityBadge(status: string) {
-  if (status === "READY_TO_IMPORT") return "bg-emerald-500/15 text-emerald-300 border-emerald-400/35";
-  if (status === "IMPORTABLE_WITH_ADAPTATION") return "bg-foundry-teal/15 text-teal-200 border-foundry-teal/35";
+  if (status === "READY_TO_IMPORT" || status === "VERIFIED_MIT_REMIXED") {
+    return "bg-emerald-500/15 text-emerald-300 border-emerald-400/35";
+  }
+  if (status === "IMPORTABLE_WITH_ADAPTATION" || status === "VERIFIED_MIT_READY" || status === "VERIFIED_MIT_REFERENCE") {
+    return "bg-foundry-teal/15 text-teal-200 border-foundry-teal/35";
+  }
+  if (status === "VERIFIED_CATALOGUE") {
+    return "bg-white/[0.06] text-slate-200 border-white/15";
+  }
   if (status === "SECURITY_REVIEW_REQUIRED" || status === "LICENSE_REVIEW_REQUIRED") {
     return "bg-foundry-amber/15 text-amber-200 border-foundry-amber/40";
   }
@@ -74,12 +101,28 @@ export function GitHubRemixPage() {
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
 
   const [provenance, setProvenance] = useState<any[]>([]);
+  const [curated, setCurated] = useState<CuratedRepo[]>([]);
+  const [curatedAuditedAt, setCuratedAuditedAt] = useState("");
+  const [pillarFilter, setPillarFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
 
   useEffect(() => {
     apiRequest<{ records: any[] }>("/api/v1/github/provenance")
       .then((d) => setProvenance(d.records))
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    const qs = new URLSearchParams();
+    if (pillarFilter) qs.set("pillar", pillarFilter);
+    if (statusFilter) qs.set("status", statusFilter);
+    apiRequest<{ auditedAt: string; repos: CuratedRepo[] }>(`/api/v1/github/curated?${qs.toString()}`)
+      .then((d) => {
+        setCurated(d.repos);
+        setCuratedAuditedAt(d.auditedAt);
+      })
+      .catch(() => {});
+  }, [pillarFilter, statusFilter]);
 
   const runSearch = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -129,14 +172,14 @@ export function GitHubRemixPage() {
       <section className="flex flex-wrap items-end justify-between gap-4 border-b border-white/[0.08] pb-6">
         <div className="max-w-2xl">
           <div className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-foundry-amber">
-            <GitBranch className="h-3.5 w-3.5" /> PLAYFORGE 3.0 · GitHub Game Remix Engine
+            <GitBranch className="h-3.5 w-3.5" /> PLAYFORGE 3.0 · NEXUS &amp; GitHub Remix Engine
           </div>
           <h1 className="mt-1.5 font-poster text-4xl sm:text-5xl font-bold uppercase tracking-tight text-foundry-ink">
             Discover, Audit &amp; Remix Open-Source Games
           </h1>
           <p className="mt-2 text-sm text-foundry-muted leading-relaxed">
-            Live GitHub API search paired with automated SPDX license classification, pinned commit SHA provenance,
-            and install-script security screening. Never executes untrusted code inside PLAYFORGE.
+            Live GitHub API search paired with a real-verified 20-repo catalogue, SPDX license classification,
+            pinned commit SHA provenance, and install-script security screening.
           </p>
         </div>
         <div className="rounded-lg border border-white/10 bg-foundry-surface px-3.5 py-2 font-mono text-[11px]">
@@ -144,6 +187,52 @@ export function GitHubRemixPage() {
           <span className={authenticated ? "text-emerald-300" : "text-foundry-amber"}>
             {authenticated ? "Token Auth" : "Public Rate Limit"}
           </span>
+        </div>
+      </section>
+
+      {/* PLAYFORGE NEXUS Spotlight */}
+      <section className="relative overflow-hidden rounded-2xl border border-foundry-teal/35 bg-[#11161D]">
+        <div className="grid md:grid-cols-[1.25fr_0.95fr] items-stretch">
+          <div className="p-6 sm:p-8 flex flex-col justify-center space-y-3">
+            <div className="inline-flex items-center gap-2">
+              <span className="rounded bg-foundry-teal px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-foundry-bg">
+                Unified Flagship
+              </span>
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-foundry-amber">
+                <Layers className="h-3 w-3" /> 3 Pillars · 1 Engine
+              </span>
+            </div>
+            <h2 className="font-poster text-3xl sm:text-4xl font-bold uppercase text-foundry-ink">
+              PLAYFORGE NEXUS
+            </h2>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Combines <strong className="text-foundry-amber">DreamLevel</strong> (procedural biome generator &amp; live JSON tile editor),{" "}
+              <strong className="text-foundry-teal">CodeArena</strong> (safe deterministic bot duel — zero eval), and{" "}
+              <strong className="text-emerald-300">WatchParty Arena</strong> (2–8 player Socket.IO blitz) on one shared level schema.
+            </p>
+            <div className="pt-2 flex flex-wrap gap-2.5">
+              <Link
+                to="/play/nexus-arena"
+                className="inline-flex items-center gap-2 rounded-lg bg-foundry-amber px-5 py-2.5 text-sm font-bold text-foundry-bg hover:brightness-110"
+              >
+                <Play className="h-4 w-4 fill-current" /> Launch NEXUS Arena
+              </Link>
+              <Link
+                to="/multiplayer"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-xs font-semibold text-foundry-ink hover:border-foundry-teal/60"
+              >
+                Host WatchParty Room
+              </Link>
+            </div>
+          </div>
+          <div className="relative min-h-[200px] overflow-hidden">
+            <img
+              src="/covers/nexus-arena.jpg"
+              alt="PLAYFORGE NEXUS floating archipelago artwork"
+              className="h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#11161D] via-transparent to-transparent md:block hidden" />
+          </div>
         </div>
       </section>
 
@@ -210,8 +299,111 @@ export function GitHubRemixPage() {
         </section>
       ))}
 
+      {/* Live-Audited 20-Repository Catalogue */}
+      <section className="foundry-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/[0.08] pb-4">
+          <div>
+            <div className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-foundry-teal">
+              <Compass className="h-3.5 w-3.5" /> Live GitHub API Audit ({curatedAuditedAt || "2026-12-22"})
+            </div>
+            <h2 className="mt-1 font-poster text-3xl font-bold uppercase text-foundry-ink">
+              Audited Remix Candidate Catalogue ({curated.length})
+            </h2>
+            <p className="mt-1 text-xs text-foundry-muted">
+              Verified directly via GitHub API — repos claiming MIT externally but returning SPDX{" "}
+              <code className="text-foundry-amber">NONE</code>, <code className="text-foundry-amber">NOASSERTION</code>,{" "}
+              <code className="text-foundry-amber">GPL-3.0</code>, or <code className="text-foundry-signal">404</code> are flagged honestly.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <select
+              aria-label="Filter by NEXUS pillar"
+              value={pillarFilter}
+              onChange={(e) => setPillarFilter(e.target.value)}
+              className="rounded-lg border border-white/15 bg-foundry-bg px-3 py-1.5 text-xs text-foundry-ink"
+            >
+              <option value="">All Pillars</option>
+              <option value="DreamLevel">DreamLevel</option>
+              <option value="CodeArena">CodeArena</option>
+              <option value="WatchParty">WatchParty</option>
+              <option value="Engine">Engine / Catalogues</option>
+            </select>
+            <select
+              aria-label="Filter by audit status"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="rounded-lg border border-white/15 bg-foundry-bg px-3 py-1.5 text-xs text-foundry-ink"
+            >
+              <option value="">All Audit Statuses</option>
+              <option value="VERIFIED_MIT_REMIXED">Verified MIT (Remixed)</option>
+              <option value="VERIFIED_MIT_READY">Verified MIT (Ready)</option>
+              <option value="VERIFIED_MIT_REFERENCE">Verified MIT (Reference)</option>
+              <option value="VERIFIED_CATALOGUE">Catalogues</option>
+              <option value="LICENSE_REVIEW_REQUIRED">License Review Required</option>
+              <option value="NOT_FOUND">404 Not Found</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {curated.map((r) => {
+            const [owner, repo] = r.fullName.split("/");
+            return (
+              <article key={r.fullName} className="flex flex-col rounded-xl border border-white/10 bg-foundry-bg p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <a
+                    href={r.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-display text-[14px] font-bold text-foundry-ink hover:text-foundry-amber break-all"
+                  >
+                    {r.fullName}
+                  </a>
+                  <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-amber-300">
+                    <Star className="h-3 w-3" /> {r.stars.toLocaleString()}
+                  </span>
+                </div>
+
+                <div className="mt-2 flex flex-wrap gap-1 font-mono text-[10px]">
+                  <span className={`rounded border px-1.5 py-0.5 uppercase ${eligibilityBadge(r.auditStatus)}`}>
+                    {r.auditStatus.replace(/_/g, " ")}
+                  </span>
+                  <span className="rounded bg-white/[0.06] px-1.5 py-0.5 text-slate-200">{r.license}</span>
+                  <span className="rounded bg-white/[0.06] px-1.5 py-0.5 text-foundry-teal">{r.language}</span>
+                  {r.archived && (
+                    <span className="rounded bg-foundry-signal/20 px-1.5 py-0.5 text-rose-200">ARCHIVED</span>
+                  )}
+                </div>
+
+                <p className="mt-2 text-xs text-slate-300 leading-relaxed">{r.notes}</p>
+                <p className="mt-1.5 text-[11px] text-foundry-dim">
+                  <strong className="text-foundry-amber">Redev Plan:</strong> {r.redevIdea}
+                </p>
+
+                <div className="mt-auto pt-3 flex items-center justify-between gap-2 border-t border-white/[0.06] text-[10px] font-mono text-foundry-dim">
+                  <span>SHA: {r.pinnedSha.slice(0, 7)} · {(r.sizeKb / 1024).toFixed(1)} MB</span>
+                  {r.auditStatus !== "NOT_FOUND" && owner && repo && (
+                    <button
+                      type="button"
+                      disabled={analyzing === r.fullName}
+                      onClick={() => inspectRepo(owner, repo)}
+                      className="rounded bg-white/[0.07] px-2 py-1 text-foundry-amber hover:bg-foundry-amber hover:text-foundry-bg transition"
+                    >
+                      {analyzing === r.fullName ? "Auditing…" : "Live Inspect"}
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Live GitHub Search Controls */}
       <section className="foundry-card rounded-2xl p-5 sm:p-6">
+        <div className="mb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-foundry-amber">
+          Search Any Open-Source Game Live on GitHub
+        </div>
         <form onSubmit={runSearch} className="grid gap-3 md:grid-cols-[1.6fr_0.8fr_0.8fr_0.7fr_auto]">
           <div>
             <label htmlFor="gh-q" className="mb-1 block font-mono text-[10px] uppercase text-foundry-dim">
