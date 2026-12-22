@@ -45,6 +45,7 @@ describe("PLAYFORGE 4.0 — Real Provider Verification & NEXUS FRONTIER 3D", () 
 
     // Unconfigured external keys MUST report honest unconfigured
     expect(byId.get("gemini")?.status).toBe("unconfigured");
+    expect(byId.get("nvidia-opencode")?.status).toBe("unconfigured");
     expect(byId.get("twilio")?.status).toBe("unconfigured");
     expect(byId.get("google-cloud-tts")?.status).toBe("unconfigured");
     expect(byId.get("gcs-storage")?.status).toBe("unconfigured");

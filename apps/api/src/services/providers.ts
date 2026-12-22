@@ -20,6 +20,8 @@ export class CreatorProvidersService {
     const ttsOk = Boolean(this.env.GOOGLE_TTS_API_KEY?.trim());
     const gcsOk = Boolean(this.env.GCS_BUCKET?.trim());
     const cloudOk = Boolean(this.env.CLOUDINARY_URL?.trim());
+    const nvidiaRaw = process.env.NVIDIA_API_KEY?.trim() ?? "";
+    const nvidiaOk = nvidiaRaw.length > 0 && !nvidiaRaw.includes("YOUR_API_KEY");
 
     return [
       {
@@ -33,6 +35,18 @@ export class CreatorProvidersService {
         notes: geminiOk
           ? `Model: ${this.env.GEMINI_MODEL}`
           : "Unconfigured locally (no fake AI responses). Add GEMINI_API_KEY to .env to enable live generation.",
+      },
+      {
+        id: "nvidia-opencode",
+        name: "NVIDIA Nemotron (OpenCode)",
+        category: "ai",
+        description: "OpenAI-compatible NVIDIA-hosted endpoint configured in opencode.json for coding & multimodal workflows.",
+        status: nvidiaOk ? "connected" : "unconfigured",
+        features: ["OpenCode Provider", "Model: nemotron-3.5-super-vl-120b-a12b", "Env-only Secret"],
+        requiredEnvVars: ["NVIDIA_API_KEY"],
+        notes: nvidiaOk
+          ? "NVIDIA_API_KEY is configured in environment (value never displayed). Base URL: https://integrate.api.nvidia.com/v1"
+          : "Unconfigured. Save your key in ~/.config/nvidia/agent.env, load it into your shell, and restart the server.",
       },
       {
         id: "google-ai-studio",

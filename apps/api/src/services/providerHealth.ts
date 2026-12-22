@@ -42,6 +42,8 @@ export class ProviderVerificationService {
         return this.checkDatabase();
       case "gemini":
         return this.checkGemini();
+      case "nvidia-opencode":
+        return this.checkNvidiaOpenCode();
       case "github":
         return this.checkGitHub();
       case "twilio":
@@ -233,6 +235,64 @@ export class ProviderVerificationService {
     });
   }
 
+  private async checkNvidiaOpenCode(): Promise<ProviderCheckResult> {
+    return timed(async () => {
+      const rawKey = process.env.NVIDIA_API_KEY?.trim() ?? "";
+      if (!rawKey || rawKey.includes("YOUR_API_KEY")) {
+        return {
+          id: "nvidia-opencode",
+          name: "NVIDIA Nemotron (OpenCode)",
+          category: "ai",
+          configured: false,
+          status: "unconfigured",
+          requiredEnvVars: ["NVIDIA_API_KEY"],
+          message:
+            "NVIDIA_API_KEY is not configured in the runtime environment. Enter it in ~/.config/nvidia/agent.env and load it from your shell.",
+        };
+      }
+      try {
+        const res = await resilientFetch("https://integrate.api.nvidia.com/v1/models", {
+          headers: { Authorization: `Bearer ${rawKey}` },
+          timeoutMs: 8000,
+          maxRetries: 1,
+        });
+        if (res.status === 401 || res.status === 403) {
+          return {
+            id: "nvidia-opencode",
+            name: "NVIDIA Nemotron (OpenCode)",
+            category: "ai",
+            configured: true,
+            status: "auth_failed",
+            requiredEnvVars: ["NVIDIA_API_KEY"],
+            message: `NVIDIA endpoint rejected credentials (HTTP ${res.status}). Check ~/.config/nvidia/agent.env.`,
+          };
+        }
+        return {
+          id: "nvidia-opencode",
+          name: "NVIDIA Nemotron (OpenCode)",
+          category: "ai",
+          configured: true,
+          status: res.ok ? "connected" : "network_error",
+          requiredEnvVars: ["NVIDIA_API_KEY"],
+          message: res.ok
+            ? "Connected to integrate.api.nvidia.com/v1 (key configured; value never logged)."
+            : `NVIDIA endpoint returned HTTP ${res.status}.`,
+        };
+      } catch (err) {
+        const msg = err instanceof ResilientHttpError ? err.message : "Unable to reach NVIDIA endpoint.";
+        return {
+          id: "nvidia-opencode",
+          name: "NVIDIA Nemotron (OpenCode)",
+          category: "ai",
+          configured: true,
+          status: "network_error",
+          requiredEnvVars: ["NVIDIA_API_KEY"],
+          message: msg,
+        };
+      }
+    });
+  }
+
   private async checkGitHub(): Promise<ProviderCheckResult> {
     return timed(async () => {
       const token = process.env.GITHUB_TOKEN?.trim();
@@ -358,6 +418,7 @@ export class ProviderVerificationService {
       "local-upload",
       "webaudio-synth",
       "gemini",
+      "nvidia-opencode",
       "image-gen-adapter",
       "google-cloud-tts",
       "twilio",

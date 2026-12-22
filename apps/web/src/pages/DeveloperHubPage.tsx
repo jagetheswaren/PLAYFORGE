@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, Code2, MessageSquare, Plug, Send, Wrench } from "lucide-react";
+import { CheckCircle2, Code2, MessageSquare, Plug, RefreshCw, Send, Wrench } from "lucide-react";
 import { apiRequest } from "../lib/api";
 
 interface ChatLine {
@@ -10,6 +10,8 @@ interface ChatLine {
 export function DeveloperHubPage() {
   const [plugins, setPlugins] = useState<any[]>([]);
   const [providers, setProviders] = useState<any[]>([]);
+  const [verifying, setVerifying] = useState(false);
+  const [verifyMap, setVerifyMap] = useState<Record<string, any>>({});
   const [msgStatus, setMsgStatus] = useState<any | null>(null);
   const [senderId, setSenderId] = useState("+15550199");
   const [cmd, setCmd] = useState("HELP");
@@ -22,6 +24,20 @@ export function DeveloperHubPage() {
     apiRequest<{ providers: any[] }>("/api/v1/providers").then((d) => setProviders(d.providers));
     apiRequest("/api/v1/messaging/status").then(setMsgStatus);
   }, []);
+
+  const runVerifyProviders = async () => {
+    setVerifying(true);
+    try {
+      const res = await apiRequest<{ providers: any[] }>("/api/v1/providers/verify");
+      const nextMap: Record<string, any> = {};
+      for (const item of res.providers ?? []) nextMap[item.id] = item;
+      setVerifyMap(nextMap);
+    } catch {
+      // keep existing UI state on transient error
+    } finally {
+      setVerifying(false);
+    }
+  };
 
   const sendCommand = async (body: string) => {
     if (!body.trim()) return;
@@ -50,38 +66,55 @@ export function DeveloperHubPage() {
 
       {/* Provider & Integration Marketplace */}
       <section className="space-y-4">
-        <h2 className="flex items-center gap-2 font-poster text-2xl font-bold uppercase text-foundry-ink">
-          <Plug className="h-5 w-5 text-foundry-teal" /> Provider & Integration Marketplace
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 font-poster text-2xl font-bold uppercase text-foundry-ink">
+            <Plug className="h-5 w-5 text-foundry-teal" /> Provider & Integration Marketplace
+          </h2>
+          <button
+            type="button"
+            disabled={verifying}
+            onClick={runVerifyProviders}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-foundry-teal/40 bg-foundry-teal/10 px-3.5 py-1.5 text-xs font-semibold text-teal-200 hover:bg-foundry-teal/20 disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${verifying ? "animate-spin" : ""}`} />
+            {verifying ? "Verifying…" : "Verify Connections"}
+          </button>
+        </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {providers.map((p) => (
-            <div key={p.id} className="foundry-card rounded-xl p-4 flex flex-col justify-between gap-3">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] uppercase text-foundry-dim">{p.category}</span>
-                  <span
-                    className={`rounded px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
-                      p.status === "connected"
-                        ? "bg-emerald-500/20 text-emerald-300"
-                        : p.status === "local-active"
-                        ? "bg-foundry-teal/20 text-foundry-teal"
-                        : "bg-white/[0.07] text-foundry-muted"
-                    }`}
-                  >
-                    {p.status}
-                  </span>
+          {providers.map((p) => {
+            const live = verifyMap[p.id];
+            const displayStatus = live?.status ?? p.status;
+            return (
+              <div key={p.id} className="foundry-card rounded-xl p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] uppercase text-foundry-dim">{p.category}</span>
+                    <span
+                      className={`rounded px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
+                        displayStatus === "connected"
+                          ? "bg-emerald-500/20 text-emerald-300"
+                          : displayStatus === "local-active"
+                          ? "bg-foundry-teal/20 text-foundry-teal"
+                          : displayStatus === "auth_failed" || displayStatus === "network_error"
+                          ? "bg-foundry-signal/20 text-rose-200"
+                          : "bg-white/[0.07] text-foundry-muted"
+                      }`}
+                    >
+                      {displayStatus}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 font-display text-base font-bold text-foundry-ink">{p.name}</div>
+                  <p className="mt-1 text-xs text-foundry-muted leading-relaxed">{p.description}</p>
                 </div>
-                <div className="mt-1.5 font-display text-base font-bold text-foundry-ink">{p.name}</div>
-                <p className="mt-1 text-xs text-foundry-muted leading-relaxed">{p.description}</p>
+                <div className="border-t border-white/[0.06] pt-2.5 space-y-1">
+                  <div className="text-[11px] text-slate-300">{live?.message ?? p.notes}</div>
+                  {p.requiredEnvVars?.length > 0 && (
+                    <div className="font-mono text-[10px] text-foundry-amber">Env: {p.requiredEnvVars.join(", ")}</div>
+                  )}
+                </div>
               </div>
-              <div className="border-t border-white/[0.06] pt-2.5 space-y-1">
-                <div className="text-[11px] text-slate-300">{p.notes}</div>
-                {p.requiredEnvVars?.length > 0 && (
-                  <div className="font-mono text-[10px] text-foundry-amber">Env: {p.requiredEnvVars.join(", ")}</div>
-                )}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
