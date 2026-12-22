@@ -50,7 +50,7 @@ describe("PLAYFORGE Automated Asset & Visual Integrity Audit", () => {
     const match = artworkSrc.match(/const COVER_SET = new Set\(\[([\s\S]*?)\]\);/);
     expect(match).not.toBeNull();
     const coverKeys = [...(match?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]!);
-    expect(coverKeys.length).toBe(16);
+    expect(coverKeys.length).toBe(17);
 
     for (const key of coverKeys) {
       expect(existsSync(path.join(COVERS_DIR, `${key}.jpg`)), `COVER_SET key missing file: ${key}.jpg`).toBe(true);
@@ -58,7 +58,7 @@ describe("PLAYFORGE Automated Asset & Visual Integrity Audit", () => {
 
     const engine = createPlayforgeEngine();
     const registered = engine.registry.listManifests();
-    expect(registered.length).toBe(16);
+    expect(registered.length).toBe(17);
 
     const missingCovers = registered
       .map((g) => g.artworkKey)

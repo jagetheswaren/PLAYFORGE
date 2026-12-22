@@ -53,6 +53,9 @@ const NexusArenaRenderer = lazy(() =>
 const NexusFrontierRenderer = lazy(() =>
   import("./NexusFrontierRenderer").then((m) => ({ default: m.NexusFrontierRenderer }))
 );
+const NexusFrontier3DRenderer = lazy(() =>
+  import("./NexusFrontier3DRenderer").then((m) => ({ default: m.NexusFrontier3DRenderer }))
+);
 
 interface RendererProps {
   session: SessionSnapshotUI;
@@ -94,6 +97,7 @@ export function GameRuntimeRenderer(props: RendererProps) {
       {runtime === "fusion-2048" && <Fusion2048Renderer {...props} />}
       {runtime === "nexus-arena" && <NexusArenaRenderer {...props} />}
       {runtime === "nexus-frontier" && <NexusFrontierRenderer {...props} />}
+      {runtime === "nexus-frontier-3d" && <NexusFrontier3DRenderer {...props} />}
       {![
         "brain-circuit",
         "timeloop",
@@ -108,6 +112,7 @@ export function GameRuntimeRenderer(props: RendererProps) {
         "fusion-2048",
         "nexus-arena",
         "nexus-frontier",
+        "nexus-frontier-3d",
       ].includes(runtime) && (
         <div className="foundry-card rounded-2xl p-6 font-mono text-xs text-slate-300">
           <pre className="overflow-auto">{JSON.stringify(props.session.view, null, 2)}</pre>

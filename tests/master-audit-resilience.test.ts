@@ -142,10 +142,10 @@ describe("PLAYFORGE Master Audit — Resilience, Plugin Isolation, A11y & 16-Gam
     expect(engine.registry.has("ok-mini")).toBe(false);
   });
 
-  it("smoke-tests all 16 registered games through create -> invalid action -> save/load -> restart", () => {
+  it("smoke-tests all 17 registered games through create -> invalid action -> save/load -> restart", () => {
     const engine = createPlayforgeEngine();
     const manifests = engine.registry.listManifests();
-    expect(manifests.length).toBe(16);
+    expect(manifests.length).toBe(17);
 
     for (const m of manifests) {
       const s = engine.sessions.createSession({ gameSlug: m.slug, playerIds: ["audit-u1"], difficulty: "medium", seed: `audit-${m.slug}` });

@@ -42,6 +42,7 @@ export function LeaderboardsPage() {
           <option value="fusion-2048">Fusion 2048 (Remix)</option>
           <option value="nexus-arena">PLAYFORGE NEXUS</option>
           <option value="nexus-frontier">NEXUS FRONTIER</option>
+          <option value="nexus-frontier-3d">NEXUS FRONTIER 3D</option>
         </select>
       </div>
 

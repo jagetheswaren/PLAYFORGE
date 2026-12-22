@@ -16,6 +16,7 @@ import { compileDeclarativeGame, STUDIO_TEMPLATES, validateGamePackage } from "@
 import { mysteryGridGame } from "@playforge/game-mystery-grid";
 import { nexusArenaGame } from "@playforge/game-nexus-arena";
 import { nexusFrontierGame } from "@playforge/game-nexus-frontier";
+import { nexusFrontier3dGame } from "@playforge/game-nexus-frontier-3d";
 import { pixelQuestGame } from "@playforge/game-pixel-quest";
 import { quizArenaGame } from "@playforge/game-quiz-arena";
 import { classicHangmanPlugin } from "@playforge/plugin-classic-hangman";
@@ -57,6 +58,7 @@ import { logger } from "./services/logger.js";
 import { formatTwiml, MessagingService, verifyTwilioSignature } from "./services/messaging.js";
 import { createCreatorRouter, mountBlueprint } from "./routes/creator.js";
 import { createGitHubRemixRouter } from "./routes/github.js";
+import { createProviderHealthRouter } from "./routes/providers.js";
 
 export interface PlayforgeAppContext {
   app: express.Express;
@@ -83,10 +85,11 @@ export function createPlayforgeEngine(): PlayforgeEngine {
   engine.registry.register(escapeProtocolGame);
   engine.registry.register(infiniteCardsGame);
   engine.registry.register(quizArenaGame);
-  // PLAYFORGE 3.0 GitHub Open-Source Remixes & Unified NEXUS Arena / Frontier
+  // PLAYFORGE 3.0–4.0 GitHub Remixes, NEXUS Arena, Frontier 2D & Frontier 3D
   engine.registry.register(fusion2048Game);
   engine.registry.register(nexusArenaGame);
   engine.registry.register(nexusFrontierGame);
+  engine.registry.register(nexusFrontier3dGame);
   // Heritage plugins
   engine.plugins.registerPlugin(classicHangmanPlugin);
   return engine;
@@ -1245,6 +1248,7 @@ export async function createPlayforgeApp(
   app.use("/api/v1", router);
   app.use("/api/v1", createCreatorRouter(db, engine, env));
   app.use("/api/v1", createGitHubRemixRouter(env));
+  app.use("/api/v1", createProviderHealthRouter(env, db));
 
   // Centralized error handler
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

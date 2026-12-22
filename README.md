@@ -9,7 +9,7 @@ A modular gaming ecosystem built around an independent, reusable TypeScript game
 - Inspired by [VladimirMikulic/sms-gaming](https://github.com/VladimirMikulic/sms-gaming) (MIT — see [NOTICE.md](./NOTICE.md)).
 - Includes open-source remix **Fusion 2048**, rebuilt from [gabrielecirulli/2048](https://github.com/gabrielecirulli/2048) (MIT — see [games/fusion-2048/NOTICE.md](./games/fusion-2048/NOTICE.md)).
 
-## Monorepo Architecture (21 Workspaces)
+## Monorepo Architecture (22 Workspaces)
 
 ```text
 apps/
@@ -40,13 +40,14 @@ games/
   fusion-2048/      Rebuilt from MIT gabrielecirulli/2048 (pinned SHA 478b6ec) w/ Undo, 5×5 & SMS
   nexus-arena/      Unified DreamLevel + CodeArena (zero eval) + WatchParty Arena (2–8p Socket.IO)
   nexus-frontier/   Multiplayer procedural island exploration, construction & NPC missions (ref: net-forge)
+  nexus-frontier-3d/  Real-time Three.js 3D island explorer w/ GLTFLoader, AnimationMixer & collisions
 docs/               Audit, architecture, API, DB, license policy, Studio, AI & deployment guides
 .agents/skills/     30 specialized workspace engineering & game-creation skills
 ```
 
 ## Key Capabilities
 
-- **15 Playable Games + 1 Heritage Plugin**: Every game runs through the same server-authoritative `@playforge/game-engine` contract with strict Zod validation and hidden-state masking.
+- **16 Playable Games + 1 Heritage Plugin**: Every game runs through the same server-authoritative `@playforge/game-engine` contract with strict Zod validation and hidden-state masking.
 - **PLAYFORGE 2.0 Game Studio**: Project Explorer, GDD Editor, Visual Blueprint Designer, Asset Studio, Web Audio 4-bus procedural synth, Canvas Particle VFX emitters, live preview, versioning, and admin moderation.
 - **PLAYFORGE 3.0 GitHub Game Remix Engine (`/remix`)**: Live GitHub Search API discovery, pinned-SHA repository inspection, automated SPDX license classification, install-script security screening, and provenance tracking (`PROVENANCE.json` + `NOTICE.md`).
 - **Real-Time Multiplayer & Messaging Bridge**: Socket.IO rooms with reconnect tokens plus SMS/WhatsApp command support (Twilio HMAC-verified webhook + explicit dev sandbox).
@@ -95,6 +96,7 @@ npm run clean         # Remove build artifacts across all workspaces
 - [Game Import License Policy](./docs/GAME_IMPORT_LICENSE_POLICY.md)
 - [PLAYFORGE NEXUS & Audited GitHub Repo List](./docs/NEXUS_AND_AUDITED_REPOS.md)
 - [Net Forge Technical Evaluation](./docs/NET_FORGE_TECHNICAL_EVALUATION.md)
+- [PLAYFORGE 4.0 Architecture & 3D Pipeline](./docs/PLAYFORGE_4_0_ARCHITECTURE.md)
 - [Google AI Studio Guide](./docs/GOOGLE_AI_STUDIO_GUIDE.md)
 - [Backup & Recovery](./docs/BACKUP_AND_RECOVERY.md)
 - [Deployment Guide](./docs/DEPLOYMENT.md)
