@@ -57,20 +57,59 @@ export class AchievementManager {
 
 export class PluginManager {
   private plugins = new Map<string, GamePlugin<any, any, any, any>>();
+  private quarantinedErrors: Array<{ pluginId: string; error: string }> = [];
 
   constructor(private registry: GameRegistry) {}
 
   registerPlugin(plugin: GamePlugin<any, any, any, any>): void {
-    if (!plugin.pluginId || plugin.games.length === 0) {
+    if (!plugin || !plugin.pluginId || !Array.isArray(plugin.games) || plugin.games.length === 0) {
       throw new Error("Plugin must have a pluginId and export at least one game.");
     }
-    this.plugins.set(plugin.pluginId, plugin);
+    // Pre-validate every exported game before mutating plugin/game maps (atomic registration).
+    for (const game of plugin.games) {
+      if (!game?.manifest?.slug || !game?.manifest?.version) {
+        throw new Error(`Plugin "${plugin.pluginId}" contains a game without slug or version.`);
+      }
+      if (typeof game.createInitialState !== "function" || typeof game.reduce !== "function") {
+        throw new Error(`Plugin "${plugin.pluginId}" game "${game.manifest.slug}" is missing required handlers.`);
+      }
+    }
     for (const game of plugin.games) {
       this.registry.register({
         ...game,
         manifest: { ...game.manifest, isPlugin: true },
       });
     }
+    this.plugins.set(plugin.pluginId, plugin);
+  }
+
+  /** Fault-isolated registration so a broken third-party plugin never crashes platform startup. */
+  registerPluginSafe(plugin: GamePlugin<any, any, any, any>): { ok: boolean; error?: string } {
+    try {
+      this.registerPlugin(plugin);
+      return { ok: true };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      this.quarantinedErrors.push({ pluginId: plugin?.pluginId ?? "unknown", error: message });
+      return { ok: false, error: message };
+    }
+  }
+
+  hasPlugin(pluginId: string): boolean {
+    return this.plugins.has(pluginId);
+  }
+
+  unregisterPlugin(pluginId: string): boolean {
+    const existing = this.plugins.get(pluginId);
+    if (!existing) return false;
+    for (const game of existing.games) {
+      this.registry.unregister(game.manifest.slug);
+    }
+    return this.plugins.delete(pluginId);
+  }
+
+  getQuarantinedErrors(): Array<{ pluginId: string; error: string }> {
+    return [...this.quarantinedErrors];
   }
 
   listPlugins(): Array<{

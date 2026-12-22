@@ -363,6 +363,9 @@ export function NexusArenaRenderer({ session, myPlayerId, submitting, onAction, 
                 </div>
                 <div className="flex gap-2">
                   <input
+                    id="nexus-dream-prompt"
+                    name="nexus-dream-prompt"
+                    aria-label="DreamLevel biome prompt"
                     value={promptInput}
                     onChange={(e) => setPromptInput(e.target.value)}
                     placeholder="e.g. Frost Spire, Solar Ruins…"
@@ -443,6 +446,9 @@ export function NexusArenaRenderer({ session, myPlayerId, submitting, onAction, 
                 {jsonOpen && (
                   <div className="space-y-2 pt-2">
                     <textarea
+                      id="nexus-level-json"
+                      name="nexus-level-json"
+                      aria-label="Custom level JSON"
                       rows={7}
                       value={jsonDraft}
                       onChange={(e) => setJsonDraft(e.target.value)}

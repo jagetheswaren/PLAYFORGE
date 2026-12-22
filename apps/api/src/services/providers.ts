@@ -166,7 +166,15 @@ export class CreatorProvidersService {
       contents: `${instruction}\nTitle hint: ${titleHint ?? ""}\nGenre hint: ${genreHint ?? ""}\nConcept: ${prompt}`,
       config: { responseMimeType: "application/json" },
     });
-    const parsed = GameDesignDocumentSchema.safeParse(JSON.parse(res.text?.trim() ?? "{}"));
+    let rawGdd: unknown;
+    try {
+      rawGdd = JSON.parse(res.text?.trim() ?? "{}");
+    } catch {
+      const err = new Error("Gemini returned non-JSON output for GDD.") as Error & { statusCode?: number };
+      err.statusCode = 502;
+      throw err;
+    }
+    const parsed = GameDesignDocumentSchema.safeParse(rawGdd);
     if (!parsed.success) {
       const err = new Error("Gemini returned invalid GDD schema.") as Error & { statusCode?: number; details?: unknown };
       err.statusCode = 422;
@@ -190,7 +198,14 @@ export class CreatorProvidersService {
       contents: `${instruction}\nTitle hint: ${titleHint ?? ""}\nConcept: ${prompt}`,
       config: { responseMimeType: "application/json" },
     });
-    const raw = JSON.parse(res.text?.trim() ?? "{}");
+    let raw: unknown;
+    try {
+      raw = JSON.parse(res.text?.trim() ?? "{}");
+    } catch {
+      const err = new Error("Gemini returned non-JSON output for Blueprint.") as Error & { statusCode?: number };
+      err.statusCode = 502;
+      throw err;
+    }
     const validation = validateGameBlueprint(raw);
     if (!validation.valid) {
       const err = new Error("Gemini Blueprint failed strict schema validation.") as Error & { statusCode?: number; details?: unknown };

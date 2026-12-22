@@ -361,6 +361,9 @@ export function NexusFrontierRenderer({ session, myPlayerId, submitting, onActio
             </div>
             <div className="flex gap-1.5">
               <input
+                id="frontier-island-name"
+                name="frontier-island-name"
+                aria-label="Custom frontier island name"
                 value={islandNameInput}
                 onChange={(e) => setIslandNameInput(e.target.value)}
                 placeholder="e.g. Glacier Reach…"
@@ -422,6 +425,9 @@ export function NexusFrontierRenderer({ session, myPlayerId, submitting, onActio
             {importOpen && (
               <div className="space-y-1.5">
                 <textarea
+                  id="frontier-island-json"
+                  name="frontier-island-json"
+                  aria-label="Custom frontier island JSON"
                   rows={5}
                   value={jsonDraft}
                   onChange={(e) => setJsonDraft(e.target.value)}

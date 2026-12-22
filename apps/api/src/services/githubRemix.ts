@@ -1,4 +1,5 @@
 import type { AppEnv } from "../config/env.js";
+import { resilientFetch } from "./resilientFetch.js";
 
 export type CompatibilityClass =
   | "READY_TO_IMPORT"
@@ -146,9 +147,9 @@ export class GitHubRemixService {
     const query = encodeURIComponent(parts.join(" "));
     const sort = params.sort === "updated" ? "updated" : "stars";
 
-    const res = await fetch(
+    const res = await resilientFetch(
       `https://api.github.com/search/repositories?q=${query}&sort=${sort}&order=desc&per_page=12`,
-      { headers: this.headers(), signal: AbortSignal.timeout(12000) }
+      { headers: this.headers(), timeoutMs: 12000, maxRetries: 1 }
     );
     if (!res.ok) {
       const err = new Error(`GitHub Search API error (${res.status}).`) as Error & { statusCode?: number };
@@ -192,8 +193,8 @@ export class GitHubRemixService {
     }
     const base = `https://api.github.com/repos/${owner}/${repoName}`;
     const [repoRes, contentsRes] = await Promise.all([
-      fetch(base, { headers: this.headers(), signal: AbortSignal.timeout(12000) }),
-      fetch(`${base}/contents`, { headers: this.headers(), signal: AbortSignal.timeout(12000) }),
+      resilientFetch(base, { headers: this.headers(), timeoutMs: 12000, maxRetries: 1 }),
+      resilientFetch(`${base}/contents`, { headers: this.headers(), timeoutMs: 12000, maxRetries: 1 }),
     ]);
     if (!repoRes.ok) {
       const err = new Error(`GitHub repository not found or inaccessible (${repoRes.status}).`) as Error & { statusCode?: number };
@@ -202,9 +203,10 @@ export class GitHubRemixService {
     }
     const r = (await repoRes.json()) as any;
     const branch = r.default_branch ?? "main";
-    const commitRes = await fetch(`${base}/commits/${encodeURIComponent(branch)}`, {
+    const commitRes = await resilientFetch(`${base}/commits/${encodeURIComponent(branch)}`, {
       headers: this.headers(),
-      signal: AbortSignal.timeout(10000),
+      timeoutMs: 10000,
+      maxRetries: 1,
     });
     const commit = commitRes.ok ? ((await commitRes.json()) as any) : {};
     const contents = contentsRes.ok ? ((await contentsRes.json()) as any[]) : [];
@@ -216,9 +218,10 @@ export class GitHubRemixService {
     const securityFindings: string[] = [];
 
     if (hasPackageJson) {
-      const pkgRes = await fetch(`${base}/contents/package.json`, {
+      const pkgRes = await resilientFetch(`${base}/contents/package.json`, {
         headers: this.headers(),
-        signal: AbortSignal.timeout(10000),
+        timeoutMs: 10000,
+        maxRetries: 1,
       });
       if (pkgRes.ok) {
         const pkgMeta = (await pkgRes.json()) as any;
